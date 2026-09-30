@@ -1,7 +1,7 @@
 import { chromium, type Page } from '@playwright/test';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loginAsAdmin } from './backoffice.js';
+import { openBackofficeAsAdmin } from './backoffice.js';
 import { ELEMENT_TYPES } from './blocks.js';
 import { BASE_URL, SAMPLE } from './env.js';
 import { backofficeFetch, deleteDocument, findDocumentByPath, managementApi, type DocumentValue } from './management-api.js';
@@ -402,7 +402,7 @@ export async function restoreSchemaChanges(): Promise<string[]> {
 	try {
 		const context = await browser.newContext({ baseURL: BASE_URL, ignoreHTTPSErrors: true });
 		const page = await context.newPage();
-		await loginAsAdmin(page);
+		await openBackofficeAsAdmin(page);
 		await removeSchemaChanges(page);
 	} finally {
 		await browser.close();

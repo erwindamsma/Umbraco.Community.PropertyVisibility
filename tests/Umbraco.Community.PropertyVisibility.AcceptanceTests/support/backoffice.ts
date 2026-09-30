@@ -6,18 +6,23 @@ import { getDocument } from './management-api.js';
 export { installAppliedRecorder, waitForApplied, waitForAppliedResponse, type AppliedEvent, type AppliedFilter } from './applied.js';
 
 /**
- * Logs in through the backoffice login page. Each test logs in on its own, in its own browser context: the backoffice
- * rotates the refresh-token cookie on every page load, so a storage state saved once and reused by later contexts
- * would present an already-redeemed refresh token.
+ * Opens the backoffice as the administrator. A context that starts with the session cookies of the previous test
+ * (support/fixtures.ts) is logged in already. Without them, or when they no longer hold a session, the backoffice sends
+ * the page to the login page, and this logs in there.
  */
-export async function loginAsAdmin(page: Page): Promise<void> {
-	await page.goto('/umbraco');
-	await page.locator('#username-input').fill(ADMIN_EMAIL);
-	await page.locator('#password-input').fill(ADMIN_PASSWORD);
-	await page.locator('#umb-login-button').click();
-	await page.waitForURL(/\/umbraco\/section\//, { timeout: 60_000 });
+export async function openBackofficeAsAdmin(page: Page): Promise<void> {
 	// The backoffice shell (header sections) is up once the session is established.
-	await expect(page.locator('uui-tab[data-mark="section-link:Umb.Section.Content"]')).toBeVisible();
+	const shell = page.locator('uui-tab[data-mark="section-link:Umb.Section.Content"]');
+	const username = page.locator('#username-input');
+	await page.goto('/umbraco');
+	await expect(shell.or(username)).toBeVisible({ timeout: 60_000 });
+	if (await username.isVisible()) {
+		await username.fill(ADMIN_EMAIL);
+		await page.locator('#password-input').fill(ADMIN_PASSWORD);
+		await page.locator('#umb-login-button').click();
+		await page.waitForURL(/\/umbraco\/section\//, { timeout: 60_000 });
+	}
+	await expect(shell).toBeVisible();
 }
 
 /**
