@@ -1,8 +1,8 @@
-import { test as base, expect, type ConsoleMessage } from '@playwright/test';
+import { test as base, expect, type BrowserContext, type ConsoleMessage } from '@playwright/test';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { installAppliedRecorder } from './applied.js';
-import { loginAsAdmin } from './backoffice.js';
+import { openBackofficeAsAdmin } from './backoffice.js';
 
 export interface ConsoleError {
 	test: string;
@@ -93,10 +93,20 @@ export function consoleErrorLogPath(outputDir: string): string {
 }
 
 /**
- * `page` is a logged-in backoffice page. The package's applied events and hidden-fields requests are recorded from
- * before the login (support/applied.ts: waitForApplied, settle). Console errors and uncaught page errors are recorded
- * from the moment the login has completed (the login page itself logs a failed refresh-token request by design, before
- * any session exists), attached to the test and appended to the run's console log, followed by a marker line for the test.
+ * The backoffice session cookies the previous test of this worker ended with. Every backoffice page load redeems the
+ * refresh token and sets new cookies, so a storage state saved once goes stale during the run; handing the newest
+ * cookies from test to test keeps one session alive without a login per test, while each test still gets a fresh
+ * context. Held in memory only: a new worker (the first one, the teardown project's, one after a failure) logs in once.
+ */
+let backofficeSession: Awaited<ReturnType<BrowserContext['cookies']>> | undefined;
+
+/**
+ * `page` is a logged-in backoffice page: it starts with the previous test's session cookies and logs in through the
+ * login page when there are none or they no longer hold a session. The package's applied events and hidden-fields
+ * requests are recorded from before the backoffice loads (support/applied.ts: waitForApplied, settle). Console errors
+ * and uncaught page errors are recorded from the moment the backoffice shell is up (the login page itself logs a failed
+ * refresh-token request by design, before any session exists), attached to the test and appended to the run's console
+ * log, followed by a marker line for the test.
  * A known Umbraco error (KNOWN_UPSTREAM_ERRORS) is attached and logged as an `upstream` line instead of an error; a
  * request failure the test declared in `expectedRequestFailures` is logged as an `expected` line.
  */
@@ -107,9 +117,10 @@ export const test = base.extend<{ consoleErrors: ConsoleError[]; expectedRequest
 	expectedRequestFailures: async ({}, use) => {
 		await use([]);
 	},
-	page: async ({ page, consoleErrors, expectedRequestFailures }, use, testInfo) => {
+	page: async ({ page, context, consoleErrors, expectedRequestFailures }, use, testInfo) => {
+		if (backofficeSession) await context.addCookies(backofficeSession);
 		await installAppliedRecorder(page);
-		await loginAsAdmin(page);
+		await openBackofficeAsAdmin(page);
 
 		const upstreamErrors: Array<ConsoleError & { issue: string }> = [];
 		const expectedFailures: Array<ConsoleError & { reason: string }> = [];
@@ -138,6 +149,9 @@ export const test = base.extend<{ consoleErrors: ConsoleError[]; expectedRequest
 		});
 
 		await use(page);
+
+		// The newest cookies, for the next test (a crashed context has none: that test logs in).
+		backofficeSession = await context.cookies().catch(() => undefined);
 
 		if (consoleErrors.length > 0) {
 			await testInfo.attach('console-errors', {

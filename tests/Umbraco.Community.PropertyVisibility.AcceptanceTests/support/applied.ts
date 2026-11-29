@@ -108,7 +108,7 @@ function responseArrival(request: Request): number | undefined {
 /**
  * Starts recording applied events (init script for every later document, plus the current one) and the page's
  * hidden-fields requests. Call it before the navigation whose apply should be observed; the fixture's `page` does it
- * before logging in. Idempotent per page.
+ * before it opens the backoffice. Idempotent per page.
  */
 export async function installAppliedRecorder(page: Page): Promise<void> {
 	if (trackers.has(page)) return;
@@ -233,7 +233,7 @@ async function afterNextFrames(page: Page): Promise<void> {
  * Waits for the package's applied event: the first one recorded in the current document that matches the filter
  * (document key, content type key, target, and `since`, a browser wall-clock time), then two animation frames so the
  * rendered workspace reflects it. Resolves with the event. Events dispatched before the recorder was installed are
- * not seen; the fixture's `page` installs it before logging in.
+ * not seen; the fixture's `page` installs it before it opens the backoffice.
  */
 export async function waitForApplied(
 	page: Page,
@@ -298,7 +298,7 @@ export async function waitForAppliedResponse(
  */
 export async function settleApplied(page: Page, timeout: number = APPLIED_TIMEOUT_MS): Promise<void> {
 	const tracker = trackers.get(page);
-	if (!tracker) throw new Error('settle: call installAppliedRecorder(page) first (the test fixture does it before logging in).');
+	if (!tracker) throw new Error('settle: call installAppliedRecorder(page) first (the test fixture does it before it opens the backoffice).');
 
 	const deadline = Date.now() + timeout;
 	let waitingFor: HiddenFieldsRecord[] = [];
