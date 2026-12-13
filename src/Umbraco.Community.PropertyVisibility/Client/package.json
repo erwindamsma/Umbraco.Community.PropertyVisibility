@@ -22,9 +22,8 @@
 		"@hey-api/json-schema-ref-parser": {
 			"js-yaml": "^4.3.2"
 		},
-		"monaco-editor": {
-			"dompurify": "^3.4.16"
-		}
+		"cross-spawn": "^7.1.1",
+		"dompurify": "^3.5.0"
 	},
 	"allowScripts": {
 		"esbuild": true
