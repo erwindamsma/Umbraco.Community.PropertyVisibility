@@ -32,7 +32,7 @@ internal static class Constants
 	///     Umbraco versions the package's acceptance checklist has been run against. A later patch of one counts as tested
 	///     too (<see cref="Services.UmbracoVersionSupport" />).
 	/// </summary>
-	public static readonly IReadOnlyList<Version> TestedUmbracoVersions = [new Version(18, 2, 1), new Version(18, 2, 2), new Version(18, 3, 0)];
+	public static readonly IReadOnlyList<Version> TestedUmbracoVersions = [new Version(18, 2, 1), new Version(18, 2, 2), new Version(18, 3, 0), new Version(18, 4, 0)];
 #else
 	/// <summary>
 	///     The Umbraco major version this package is built and tested against (package 1.x).
@@ -43,7 +43,7 @@ internal static class Constants
 	///     Umbraco versions the package's acceptance checklist has been run against. A later patch of one counts as tested
 	///     too (<see cref="Services.UmbracoVersionSupport" />).
 	/// </summary>
-	public static readonly IReadOnlyList<Version> TestedUmbracoVersions = [new Version(17, 6, 2), new Version(17, 7, 0), new Version(17, 7, 1), new Version(17, 7, 2), new Version(17, 8, 0)];
+	public static readonly IReadOnlyList<Version> TestedUmbracoVersions = [new Version(17, 6, 2), new Version(17, 7, 0), new Version(17, 7, 1), new Version(17, 7, 2), new Version(17, 8, 0), new Version(17, 9, 0)];
 #endif
 
 	/// <summary>
