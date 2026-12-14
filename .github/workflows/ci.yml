@@ -1,8 +1,8 @@
 name: CI
 
 # Every step calls a script in build/ci, so a local run executes the same commands (CONTRIBUTING.md, "Run CI locally").
-# Both jobs run once per Umbraco major: the same source builds package 1.x for Umbraco 17 and 2.x for Umbraco 18
-# (UMBRACO_MAJOR, src/Directory.Build.props). The acceptance job installs the nupkg the build job packed.
+# Both jobs run once per Umbraco major: the same source builds package 1.x for Umbraco 17, 2.x for Umbraco 18 and 3.x
+# for Umbraco 19 (UMBRACO_MAJOR, src/Directory.Build.props). The acceptance job installs the nupkg the build job packed.
 
 on:
   push:
@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        umbraco-major: [17, 18]
+        umbraco-major: [17, 18, 19]
     env:
       UMBRACO_MAJOR: ${{ matrix.umbraco-major }}
     # The same value from every leg of the matrix: it depends on the changed files only.
@@ -112,7 +112,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        umbraco-major: [17, 18]
+        umbraco-major: [17, 18, 19]
     env:
       PV_PORT: 44300
       PV_TEST_SITE_DIR: artifacts/published-package-site
@@ -192,7 +192,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The checks the main ruleset requires: one per stage, for both Umbraco majors. They always run, because a matrix job
+  # The checks the main ruleset requires: one per stage, for every Umbraco major. They always run, because a matrix job
   # that is skipped never reports its expanded names ("..., Umbraco 17"), so a required check on such a name would wait
   # forever on a documentation-only change.
   build-test-pack-result:
@@ -202,11 +202,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Umbraco 17 and 18
+      - name: Umbraco 17, 18 and 19
         env:
           RESULT: ${{ needs.build-test-pack.result }}
         run: |
-          echo "Build, test and pack for Umbraco 17 and 18: $RESULT"
+          echo "Build, test and pack for Umbraco 17, 18 and 19: $RESULT"
           [ "$RESULT" = success ]
 
   acceptance-result:
@@ -216,12 +216,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Umbraco 17 and 18
+      - name: Umbraco 17, 18 and 19
         env:
           RESULT: ${{ needs.acceptance.result }}
           DOCS_ONLY: ${{ needs.build-test-pack.outputs.docs-only }}
         run: |
-          echo "Acceptance tests for Umbraco 17 and 18: $RESULT (documentation-only change: ${DOCS_ONLY:-false})"
+          echo "Acceptance tests for Umbraco 17, 18 and 19: $RESULT (documentation-only change: ${DOCS_ONLY:-false})"
           # Skipped is a pass only for a documentation-only change; it is also the result when the build failed.
           if [ "$RESULT" = skipped ] && [ "$DOCS_ONLY" = true ]; then exit 0; fi
           [ "$RESULT" = success ]

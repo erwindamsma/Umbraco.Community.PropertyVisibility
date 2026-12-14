@@ -7,9 +7,11 @@
 # Environment (all optional):
 #   PACKAGE_VERSION               version of this build: the client manifest (umbraco-package.json), the assemblies and the
 #                                 nupkg; default 0.0.0-local (CI: 0.0.0-ci.<run number>, release: the tag)
-#   UMBRACO_MAJOR                 the Umbraco major to build for, passed as -p:UmbracoMajor: 17 (package 1.x) or 18
-#                                 (package 2.x). Without it, UMBRACO_CMS_VERSION or a release PACKAGE_VERSION (1.x: 17,
-#                                 2.x: 18) selects the major, otherwise 17 (src/Directory.Build.props)
+#   UMBRACO_MAJOR                 the Umbraco major to build for, passed as -p:UmbracoMajor: 17 (package 1.x), 18
+#                                 (package 2.x) or 19 (package 3.x). Without it, UMBRACO_CMS_VERSION or a release
+#                                 PACKAGE_VERSION (1.x: 17, 2.x: 18, 3.x: 19) selects the major, otherwise 17
+#                                 (src/Directory.Build.props). Also needed by the scripts after build.sh, which find the
+#                                 build output under the major's target framework
 #   UMBRACO_CMS_VERSION           an exact Umbraco.Cms version to build against (for example 17.7.0), passed as
 #                                 -p:UmbracoCmsVersion=[<version>]; default: the major's range in src/Directory.Packages.props
 #   CONTINUOUS_INTEGRATION_BUILD  true for a deterministic build (-p:ContinuousIntegrationBuild=true: source paths mapped
@@ -37,7 +39,6 @@ TEST_SITE_NAME=Umbraco.Community.PropertyVisibility.TestSite
 TESTS_DIR=tests/Umbraco.Community.PropertyVisibility.Tests
 ACCEPTANCE_DIR=tests/Umbraco.Community.PropertyVisibility.AcceptanceTests
 SCHEMA_GENERATOR_DIR=tools/Umbraco.Community.PropertyVisibility.SchemaGenerator
-TARGET_FRAMEWORK=net10.0
 
 CONFIGURATION=${CONFIGURATION:-Release}
 export PACKAGE_VERSION=${PACKAGE_VERSION:-0.0.0-local}
@@ -118,6 +119,16 @@ package_property() {
 	dotnet msbuild "$PACKAGE_PROJECT" "${msbuild_properties[@]}" -getProperty:"$1" | tr -d '\r'
 }
 
+# The target framework of an Umbraco major (PvTargetFramework in src/Directory.Build.props), by default of this build's:
+# the folder of the build output under bin/<configuration>/.
+target_framework() {
+	if [ -n "${1:-}" ]; then
+		dotnet msbuild "$PACKAGE_PROJECT" -p:UmbracoMajor="$1" -getProperty:TargetFramework | tr -d '\r'
+	else
+		package_property TargetFramework
+	fi
+}
+
 # Every Umbraco.Cms and Umbraco.Cms.* package a restored project resolved (from its obj/project.assets.json), one
 # "<id> <version>" line each, sorted; nothing when the project is not restored.
 resolved_umbraco_packages() {
@@ -129,7 +140,8 @@ resolved_umbraco_packages() {
 # The Umbraco.Cms.Core version the built test site runs (from its deps.json), or nothing. The site folder defaults to
 # TEST_SITE_DIR.
 test_site_umbraco_version() {
-	local deps=${1:-$TEST_SITE_DIR}/bin/$CONFIGURATION/$TARGET_FRAMEWORK/$TEST_SITE_NAME.deps.json
+	local deps
+	deps=${1:-$TEST_SITE_DIR}/bin/$CONFIGURATION/$(target_framework)/$TEST_SITE_NAME.deps.json
 	[ -f "$deps" ] || return 0
 	grep -oE '"Umbraco\.Cms\.Core/[^"]+"' "$deps" | head -n 1 | sed -E 's/"Umbraco\.Cms\.Core\/([^"]+)"/\1/'
 }

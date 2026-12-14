@@ -18,7 +18,7 @@ timeout=${PV_START_TIMEOUT:-300}
 base_url=https://localhost:$PV_PORT
 pid_file=$PV_STATE_DIR/test-site.pid
 log_file=$PV_STATE_DIR/test-site.log
-site_dll=bin/$CONFIGURATION/$TARGET_FRAMEWORK/$TEST_SITE_NAME.dll
+site_dll=bin/$CONFIGURATION/$(target_framework)/$TEST_SITE_NAME.dll
 
 [ -f "$TEST_SITE_DIR/$site_dll" ] || fail "$TEST_SITE_DIR/$site_dll not found; run build/ci/build.sh first"
 

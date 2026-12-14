@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>$(PvTargetFramework)</TargetFramework>
 		<RootNamespace>Umbraco.Community.PropertyVisibility</RootNamespace>
 		<!-- Serve wwwroot/App_Plugins/... at /App_Plugins/... from the consuming site -->
 		<StaticWebAssetBasePath>/</StaticWebAssetBasePath>
@@ -29,8 +29,9 @@
 		<DebugType>embedded</DebugType>
 		<!--
 			buildTransitive/Umbraco.Community.PropertyVisibility.props is this project's own file: it imports the static web
-			assets chain the SDK still generates (buildMultiTargeting and build) and adds the JSON schemas. Without this switch
-			the SDK would pack its generated file to the same path.
+			assets chain the SDK still generates (buildMultiTargeting and build; .props files on .NET 10, .targets files on
+			.NET 11) and adds the JSON schemas. Without this switch the SDK would pack its generated file to the same path, or
+			on .NET 11 a buildTransitive .targets file next to it.
 		-->
 		<StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>true</StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>
 	</PropertyGroup>
@@ -159,11 +160,11 @@
 
 	<!--
 		Pack: the package major belongs to the Umbraco major (src/Directory.Build.props): 1.x depends on Umbraco 17, 2.x on
-		Umbraco 18. CI and compatibility builds (0.x) may pack either.
+		Umbraco 18, 3.x on Umbraco 19. CI and compatibility builds (0.x) may pack any of them.
 	-->
 	<Target Name="_PvVerifyPackageMajor" BeforeTargets="GenerateNuspec">
 		<Error Condition="!$(Version.StartsWith('0.')) AND !$(Version.StartsWith('$(PvPackageMajor).'))"
-		       Text="Pack: version $(Version) does not belong to Umbraco $(UmbracoMajor), whose package is $(PvPackageMajor).x. Build 1.x for Umbraco 17 and 2.x for Umbraco 18 (-p:UmbracoMajor)." />
+		       Text="Pack: version $(Version) does not belong to Umbraco $(UmbracoMajor), whose package is $(PvPackageMajor).x. Build 1.x for Umbraco 17, 2.x for Umbraco 18 and 3.x for Umbraco 19 (-p:UmbracoMajor)." />
 	</Target>
 
 	<!--

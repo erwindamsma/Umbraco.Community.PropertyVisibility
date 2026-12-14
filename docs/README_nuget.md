@@ -14,7 +14,7 @@ It changes what editors see, not what they are allowed to do: hidden values are 
 dotnet add package Umbraco.Community.PropertyVisibility
 ```
 
-1.x runs on Umbraco 17 (from 17.6.2), 2.x on Umbraco 18 (from 18.2.1), both on .NET 10. The command adds the latest version; on an Umbraco 17 site, add `--version` with the latest 1.x. A version for the other Umbraco major fails the restore (`NU1107`), which should not be worked around. No startup code is needed.
+1.x runs on Umbraco 17 (from 17.6.2) and 2.x on Umbraco 18 (from 18.2.1), both on .NET 10; 3.x on Umbraco 19 (from 19.0.0), on .NET 11. The command adds the latest version; on an Umbraco 17 or 18 site, add `--version` with the latest 1.x or 2.x. A version for another Umbraco major fails the restore (`NU1107`, or `NU1202` for 3.x on .NET 10), which should not be worked around. No startup code is needed.
 
 ## Single site
 

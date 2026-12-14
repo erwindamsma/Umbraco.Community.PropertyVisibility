@@ -114,8 +114,8 @@ export class UmbPropertyVisibilityDocumentWorkspaceContext extends UmbController
 	#resolveParentKey(): ParentKey {
 		// The create-under parent is available synchronously, so the first request already carries it: through
 		// getParentUnique() on Umbraco 17 (deprecated, removed in 18), and through _internal_getCreateUnderParent() on
-		// Umbraco 18 (internal, present since 17.6.2; core's own menu structure reads the same state). Both are probed, not
-		// typed. When neither exists, the parent entity context fills the parent in later (#onParent).
+		// Umbraco 18 and 19 (internal, present since 17.6.2; core's own menu structure reads the same state). Both are
+		// probed, not typed. When neither exists, the parent entity context fills the parent in later (#onParent).
 		const probe = this.#workspace as unknown as
 			| { getParentUnique?: () => ParentKey; _internal_getCreateUnderParent?: () => { unique: ParentKey } | undefined }
 			| undefined;

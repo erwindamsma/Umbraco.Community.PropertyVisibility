@@ -12,13 +12,15 @@ packages/content/content/workspace/content-validation-to-hints.manager.js | the 
 packages/content/content/global-components/content-workspace-property.element.js | a property the view guard denies renders no editor
 packages/block/block/workspace/block-workspace.context.js | the content and settings element managers, resetState
 packages/block/block/workspace/block-element-manager.js | contentTypeId, structure and propertyViewGuard of a block half
+packages/block/block/workspace/context/block-workspace.context.js | the same as block/workspace/block-workspace.context.js, where Umbraco 19 moved it
+packages/block/block/workspace/context/block-element-manager.js | the same as block/workspace/block-element-manager.js, where Umbraco 19 moved it
 packages/block/block/workspace/views/edit/block-workspace-view-edit-properties.element.js | a block property the view guard denies is not rendered
 packages/block/block-list/components/inline-list-block/inline-list-block.element.js | inline Block List editing; the known upstream rejection (KNOWN_UPSTREAM_ERRORS)
 packages/block/block-single/components/inline-single-block/inline-single-block.element.js | inline Single Block editing
 packages/block/block-grid/components/block-grid-block-inline/block-grid-block-inline.element.js | Block Grid inline editing renders the first property without the view guard (documented limitation)
 packages/clipboard/property/actions/copy/copy-to-clipboard.property-action.js | the Copy property action of block properties; the known upstream rejection (KNOWN_UPSTREAM_ERRORS)
 packages/clipboard/property/actions/paste/paste-from-clipboard.property-action.js | the Paste property action of block properties; the known upstream rejection (KNOWN_UPSTREAM_ERRORS)
-packages/core/auth/auth.context.js | configureClient and getLatestToken for the package's API client
+packages/core/auth/auth.context.js | configureClient for the package's API client (with getLatestToken as its bearer callback up to Umbraco 18)
 libs/context-api/provide/context-boundary.controller.js | the site boundary of media, member and blueprint workspaces
 libs/context-proxy/context-proxy.controller.js | the modal context proxy that forwards a block's request to its document
 packages/core/entity/contexts/parent/parent.entity-context.js | the parent of a document that is not saved yet

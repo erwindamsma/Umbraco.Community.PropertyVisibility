@@ -7,7 +7,8 @@ import type { UmbEntryPointOnInit, UmbEntryPointOnUnload } from '@umbraco-cms/ba
 /**
  * Wires the generated API client into the backoffice auth context.
  * configureClient (Umbraco 17.3+) binds the backoffice base URL, credentials, the bearer callback with token refresh
- * and the default 401 / problem-details interceptors. Until then the client carries umbHttpClient's configuration
+ * (Umbraco 17 and 18; Umbraco 19 authenticates with the cookie alone) and the default 401 / problem-details
+ * interceptors. Until then the client carries umbHttpClient's configuration
  * (see hey-api.ts): cookie credentials and a same-origin base URL, so a request fired before this resolves still
  * authenticates against the site that serves the backoffice.
  */

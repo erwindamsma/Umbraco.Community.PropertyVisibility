@@ -1,11 +1,12 @@
 name: Compatibility run
 
-# One compatibility run against one Umbraco major, called by compat.yml once per major (17 and 18): build, unit tests, a
-# type check of the client against that version's backoffice typings and the whole Playwright suite against the latest
-# stable version of the major (or a version given by hand). The build uses exactly that version
+# One compatibility run against one Umbraco major, called by compat.yml once per major (17, 18 and 19): build, unit
+# tests, a type check of the client against that version's backoffice typings and the whole Playwright suite against the
+# latest stable version of the major (or a version given by hand). The build uses exactly that version
 # (-p:UmbracoCmsVersion=[x.y.z]) and fails when any Umbraco.Cms package resolves another one. Next to it, the job
 # published-package runs the same suite against a copy of the test site that installs the latest published package of
-# the major's line (1.x for 17, 2.x for 18) from nuget.org, the way a site gets it (build/ci/published-package-site.sh).
+# the major's line (1.x for 17, 2.x for 18, 3.x for 19) from nuget.org, the way a site gets it
+# (build/ci/published-package-site.sh); it tests nothing while nuget.org has no stable version of that line yet.
 # A failed run, or a scheduled run cancelled by its timeout, opens an issue "Compatibility: Umbraco <version>", or
 # comments on the open one. Every run
 # also compares the backoffice sources the client relies on (build/ci/backoffice-sources.txt) with the last verified
@@ -18,7 +19,7 @@ on:
   workflow_call:
     inputs:
       umbraco-major:
-        description: The Umbraco major to test, 17 or 18.
+        description: The Umbraco major to test, 17, 18 or 19.
         required: true
         type: string
       umbraco-version:
@@ -189,29 +190,38 @@ jobs:
 
       - name: Build a copy of the test site with the package from nuget.org
         id: site
+        env:
+          PV_SKIP_UNPUBLISHED_LINE: true
         run: |
           bash build/ci/published-package-site.sh
-          echo "### Umbraco.Cms $UMBRACO_CMS_VERSION with the published package" >> "$GITHUB_STEP_SUMMARY"
+          if grep -qx 'skipped=true' "$GITHUB_OUTPUT"; then
+            echo "### Umbraco.Cms $UMBRACO_CMS_VERSION: no published package of this major yet, not tested" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Umbraco.Cms $UMBRACO_CMS_VERSION with the published package" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Start the test site
+        if: steps.site.outputs.skipped != 'true'
         run: bash build/ci/start-test-site.sh
 
       # The backoffice adds the manifest's version to the bundle URL (?umb__rnd=), which keeps browsers from caching the
       # previous release.
       - name: The served manifest carries the package version
+        if: steps.site.outputs.skipped != 'true'
         env:
           EXPECTED_VERSION: ${{ steps.site.outputs.package-version }}
         run: bash build/ci/check-served-manifest.sh "$EXPECTED_VERSION"
 
       - name: Playwright suite
+        if: steps.site.outputs.skipped != 'true'
         run: bash build/ci/acceptance.sh
 
       - name: Stop the test site
-        if: always()
+        if: always() && steps.site.outputs.skipped != 'true'
         run: bash build/ci/stop-test-site.sh
 
       - name: Upload Playwright report
-        if: always()
+        if: always() && steps.site.outputs.skipped != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: compat-published-package-playwright-report-umbraco-${{ inputs.umbraco-major }}
@@ -220,7 +230,7 @@ jobs:
           retention-days: 14
 
       - name: Upload Playwright test results
-        if: always()
+        if: always() && steps.site.outputs.skipped != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: compat-published-package-playwright-test-results-umbraco-${{ inputs.umbraco-major }}
@@ -229,7 +239,7 @@ jobs:
           retention-days: 14
 
       - name: Upload test site logs
-        if: always()
+        if: always() && steps.site.outputs.skipped != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: compat-published-package-test-site-logs-umbraco-${{ inputs.umbraco-major }}

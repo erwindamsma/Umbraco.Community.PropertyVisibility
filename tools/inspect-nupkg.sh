@@ -41,6 +41,34 @@ else
   [ -n "$umbraco_range" ] || fail "no UmbracoCmsVersion for Umbraco $umbraco_major in $packages_props"
 fi
 
+# The target framework of the range's Umbraco major (PvTargetFramework in src/Directory.Build.props): Umbraco 19 runs on
+# .NET 11. With it comes the static web assets chain the SDK generates, which buildTransitive/$id.props imports: .props
+# files on .NET 10, .targets files and a manifest of the assets on .NET 11.
+range_floor=${umbraco_range#[}
+case "${range_floor%%.*}" in
+  17 | 18)
+    framework=net10.0
+    chain=props
+    asset_chain=(
+      "build/Microsoft.AspNetCore.StaticWebAssets.props"
+      "build/Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+      "build/$id.props"
+      "buildMultiTargeting/$id.props"
+    )
+    ;;
+  19)
+    framework=net11.0
+    chain=targets
+    asset_chain=(
+      "build/Microsoft.AspNetCore.StaticWebAssets.targets"
+      "build/$id.PackageAssets.json"
+      "build/$id.targets"
+      "buildMultiTargeting/$id.targets"
+    )
+    ;;
+  *) fail "no target framework known for the Umbraco range $umbraco_range" ;;
+esac
+
 shopt -s nullglob
 packages=("$pkg_dir"/*.nupkg)
 [ ${#packages[@]} -gt 0 ] || fail "no .nupkg in $pkg_dir"
@@ -55,13 +83,10 @@ for pkg in "${packages[@]}"; do
   required=(
     "LICENSE"
     "THIRD-PARTY-NOTICES.md"
-    "lib/net10.0/$id.dll"
+    "lib/$framework/$id.dll"
     "$assets/umbraco-package.json"
     "$assets/property-visibility.js"
-    "build/Microsoft.AspNetCore.StaticWebAssets.props"
-    "build/Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
-    "build/$id.props"
-    "buildMultiTargeting/$id.props"
+    "${asset_chain[@]}"
     "buildTransitive/$id.props"
     "buildTransitive/$id.JsonSchemas.props"
     "${schemas[@]}"
@@ -82,12 +107,9 @@ for pkg in "${packages[@]}"; do
     "LICENSE"
     "THIRD-PARTY-NOTICES.md"
     "${schemas[@]}"
-    "lib/net10.0/$id.dll"
-    "lib/net10.0/$id.xml"
-    "build/Microsoft.AspNetCore.StaticWebAssets.props"
-    "build/Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
-    "build/$id.props"
-    "buildMultiTargeting/$id.props"
+    "lib/$framework/$id.dll"
+    "lib/$framework/$id.xml"
+    "${asset_chain[@]}"
     "buildTransitive/$id.props"
     "buildTransitive/$id.JsonSchemas.props"
   )
@@ -137,12 +159,12 @@ for pkg in "${packages[@]}"; do
   # buildTransitive/<id>.props is the package's own file (the SDK's generation is switched off): it must keep the
   # static web assets import the SDK would have written, and add the JSON schema items.
   transitive=$(unzip -p "$pkg" "buildTransitive/$id.props")
-  grep -qF "..\\buildMultiTargeting\\$id.props\"" <<< "$transitive" \
-    || fail "buildTransitive/$id.props does not import buildMultiTargeting/$id.props (static web assets)"
+  grep -qF "..\\buildMultiTargeting\\$id.$chain\"" <<< "$transitive" \
+    || fail "buildTransitive/$id.props does not import buildMultiTargeting/$id.$chain (static web assets)"
   grep -qF "$id.JsonSchemas.props\"" <<< "$transitive" \
     || fail "buildTransitive/$id.props does not import $id.JsonSchemas.props"
-  grep -qF "Microsoft.AspNetCore.StaticWebAssets.props\"" <<< "$(unzip -p "$pkg" "build/$id.props")" \
-    || fail "build/$id.props does not import Microsoft.AspNetCore.StaticWebAssets.props"
+  grep -qF "Microsoft.AspNetCore.StaticWebAssets.$chain\"" <<< "$(unzip -p "$pkg" "build/$id.$chain")" \
+    || fail "build/$id.$chain does not import Microsoft.AspNetCore.StaticWebAssets.$chain"
 
   json_schemas=$(unzip -p "$pkg" "buildTransitive/$id.JsonSchemas.props")
   appsettings_item=$(grep -F "<UmbracoJsonSchemaFiles Include=\"\$(MSBuildThisFileDirectory)..\\appsettings-schema.$id.json\"" <<< "$json_schemas") \

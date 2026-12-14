@@ -13,13 +13,17 @@
 #
 # Environment (besides common.sh):
 #   UMBRACO_CMS_VERSION   the exact Umbraco version of the site. Its major picks the package line: 1.x for Umbraco 17,
-#                         2.x for Umbraco 18. Required for a package from nuget.org; with PV_PACKAGE_SOURCE it defaults to
-#                         the lowest version the nupkg supports (the floor of its Umbraco dependencies)
+#                         2.x for Umbraco 18, 3.x for Umbraco 19. Required for a package from nuget.org; with
+#                         PV_PACKAGE_SOURCE it defaults to the lowest version the nupkg supports (the floor of its Umbraco
+#                         dependencies)
 #   PV_PACKAGE_VERSION    the package version to install from nuget.org (default: the latest listed, stable version of
 #                         that line); with PV_PACKAGE_SOURCE it must be the nupkg's version
 #   PV_PACKAGE_SOURCE     a folder with one nupkg of the package, installed instead of a version from nuget.org. A 0.0.0
 #                         build version (0.0.0-local, 0.0.0-ci.<run>) is packed again under the same number, so its copy in
 #                         the NuGet global packages folder is removed before the build
+#   PV_SKIP_UNPUBLISHED_LINE
+#                         true: when nuget.org lists no stable version of the line yet (a new Umbraco major before its
+#                         first release), build nothing, set the step output `skipped=true` and succeed instead of failing
 #
 # The copy holds the test site's tracked files (the uSync seed, views, appsettings) and a project file of its own with
 # exact versions and no central package management; uSync and ICU get the versions src/Directory.Packages.props gives
@@ -73,8 +77,11 @@ major=${UMBRACO_CMS_VERSION%%.*}
 case "$major" in
 	17) line=1 ;;
 	18) line=2 ;;
-	*) fail "Umbraco $major is not supported: the package has 1.x for Umbraco 17 and 2.x for Umbraco 18" ;;
+	19) line=3 ;;
+	*) fail "Umbraco $major is not supported: the package has 1.x for Umbraco 17, 2.x for Umbraco 18 and 3.x for Umbraco 19" ;;
 esac
+site_framework=$(target_framework "$major")
+[ -n "$site_framework" ] || fail "src/Directory.Build.props gives Umbraco $major no target framework"
 [ -z "$UMBRACO_MAJOR" ] || [ "$UMBRACO_MAJOR" = "$major" ] \
 	|| fail "the site would run Umbraco $UMBRACO_CMS_VERSION, but UMBRACO_MAJOR is $UMBRACO_MAJOR"
 
@@ -101,7 +108,16 @@ if (versions.length > 0) console.log(versions[versions.length - 1]);
 '
 	version=$(curl -fsSL --compressed --retry 3 "$registration" | node -e "$latest" "$line") \
 		|| fail "could not read the versions of $package_id from $registration"
-	[ -n "$version" ] || fail "nuget.org lists no stable $package_id $line.x"
+	if [ -z "$version" ]; then
+		[ "${PV_SKIP_UNPUBLISHED_LINE:-false}" = true ] || fail "nuget.org lists no stable $package_id $line.x"
+		echo "nuget.org lists no stable $package_id $line.x yet: nothing to install, no site built"
+		if in_github_actions; then
+			echo "::notice::nuget.org lists no stable $package_id $line.x yet, so the published package was not tested"
+			echo "skipped=true" >> "$GITHUB_OUTPUT"
+		fi
+		end_group
+		exit 0
+	fi
 fi
 # A 0.0.0 build version (0.0.0-local, 0.0.0-ci.<run>) has no line; its nupkg's Umbraco range gave the major above.
 if [ -z "$nupkg" ] || [[ $version != 0.0.0-* ]]; then
@@ -138,7 +154,7 @@ cat > "$site_dir/$TEST_SITE_NAME.csproj" << EOF
 
 	<!-- Written by build/ci/published-package-site.sh: the test site with $package_id from ${source_dir:-nuget.org}. -->
 	<PropertyGroup>
-		<TargetFramework>$TARGET_FRAMEWORK</TargetFramework>
+		<TargetFramework>$site_framework</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<CompressionEnabled>false</CompressionEnabled>
@@ -191,7 +207,7 @@ end_group
 group "Check the site"
 runtime=$(test_site_umbraco_version "$site_dir")
 same_version "$runtime" "$UMBRACO_CMS_VERSION" || fail "the site runs Umbraco.Cms.Core ${runtime:-unknown}, expected $UMBRACO_CMS_VERSION"
-deps=$site_dir/bin/$CONFIGURATION/$TARGET_FRAMEWORK/$TEST_SITE_NAME.deps.json
+deps=$site_dir/bin/$CONFIGURATION/$site_framework/$TEST_SITE_NAME.deps.json
 grep -qiF "\"$package_id/$version\"" "$deps" || fail "$deps does not name $package_id $version"
 if [ -n "$nupkg" ]; then
 	installed=$cached/$(tr '[:upper:]' '[:lower:]' <<< "$package_id.$version").nupkg

@@ -1,10 +1,10 @@
 name: Compatibility
 
 # Weekly build, unit tests, a type check of the client against that version's backoffice typings and the whole
-# Playwright suite against the latest stable Umbraco 17.x and 18.x (or a version given by hand), to catch backoffice
-# drift before users do. Each major runs compat-run.yml, which also opens the issues "Compatibility: Umbraco <version>"
-# (a failed run) and "Verify Umbraco <version>" (a green run against a new minor, or against a patch whose backoffice
-# sources changed).
+# Playwright suite against the latest stable Umbraco 17.x, 18.x and 19.x (or a version given by hand), to catch
+# backoffice drift before users do. Each major runs compat-run.yml, which also opens the issues "Compatibility: Umbraco
+# <version>" (a failed run) and "Verify Umbraco <version>" (a green run against a new minor, or against a patch whose
+# backoffice sources changed).
 #
 # GitHub disables a scheduled workflow after 60 days without activity in a public repository: re-enable it in the
 # Actions tab after a quiet period (docs/compatibility.md, "Recurring check").
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       umbraco-version:
-        description: Exact Umbraco.Cms version, for example 17.7.0 or 18.2.1 (only its major runs). Empty tests the latest stable 17.x and 18.x on nuget.org.
+        description: Exact Umbraco.Cms version, for example 17.7.0, 18.2.1 or 19.0.0 (only its major runs). Empty tests the latest stable 17.x, 18.x and 19.x on nuget.org.
         required: false
         type: string
         default: ''
@@ -29,10 +29,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # A requested version of another major would skip both runs below without a word.
+  # A requested version of another major would skip every run below without a word.
   check-input:
     name: Check the requested version
-    if: ${{ inputs.umbraco-version != '' && !startsWith(inputs.umbraco-version, '17.') && !startsWith(inputs.umbraco-version, '18.') }}
+    if: ${{ inputs.umbraco-version != '' && !startsWith(inputs.umbraco-version, '17.') && !startsWith(inputs.umbraco-version, '18.') && !startsWith(inputs.umbraco-version, '19.') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -40,7 +40,7 @@ jobs:
         env:
           REQUESTED_VERSION: ${{ inputs.umbraco-version }}
         run: |
-          echo "::error::$REQUESTED_VERSION is not an Umbraco 17.x or 18.x version"
+          echo "::error::$REQUESTED_VERSION is not an Umbraco 17.x, 18.x or 19.x version"
           exit 1
 
   umbraco-17:
@@ -60,6 +60,17 @@ jobs:
     uses: ./.github/workflows/compat-run.yml
     with:
       umbraco-major: '18'
+      umbraco-version: ${{ inputs.umbraco-version }}
+    permissions:
+      contents: read
+      issues: write
+
+  umbraco-19:
+    name: Umbraco 19
+    if: ${{ inputs.umbraco-version == '' || startsWith(inputs.umbraco-version, '19.') }}
+    uses: ./.github/workflows/compat-run.yml
+    with:
+      umbraco-major: '19'
       umbraco-version: ${{ inputs.umbraco-version }}
     permissions:
       contents: read

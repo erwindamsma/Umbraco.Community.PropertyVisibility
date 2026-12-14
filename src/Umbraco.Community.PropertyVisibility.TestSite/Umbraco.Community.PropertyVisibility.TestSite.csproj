@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
 	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
+		<TargetFramework>$(PvTargetFramework)</TargetFramework>
 		<IsPackable>false</IsPackable>
 		<!-- The backoffice ships pre-compressed assets; dotnet must not compress them again -->
 		<CompressionEnabled>false</CompressionEnabled>

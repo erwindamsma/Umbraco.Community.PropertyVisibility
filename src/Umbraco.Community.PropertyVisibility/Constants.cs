@@ -13,7 +13,7 @@ internal static class Constants
 	/// <summary>
 	///     Name of the package's own OpenAPI document and the value of its <c>MapToApi</c> attribute.
 	///     The document is served at <c>/umbraco/swagger/property-visibility/swagger.json</c> (Umbraco 17) or
-	///     <c>/umbraco/openapi/property-visibility.json</c> (Umbraco 18).
+	///     <c>/umbraco/openapi/property-visibility.json</c> (Umbraco 18 and 19).
 	/// </summary>
 	public const string ApiName = "property-visibility";
 
@@ -22,7 +22,18 @@ internal static class Constants
 	/// </summary>
 	public const string PluginFolder = "UmbracoCommunityPropertyVisibility";
 
-#if UMBRACO_18
+#if UMBRACO_19
+	/// <summary>
+	///     The Umbraco major version this package is built and tested against (package 3.x).
+	/// </summary>
+	public const int SupportedUmbracoMajor = 19;
+
+	/// <summary>
+	///     Umbraco versions the package's acceptance checklist has been run against. A later patch of one counts as tested
+	///     too (<see cref="Services.UmbracoVersionSupport" />).
+	/// </summary>
+	public static readonly IReadOnlyList<Version> TestedUmbracoVersions = [new Version(19, 0, 0)];
+#elif UMBRACO_18
 	/// <summary>
 	///     The Umbraco major version this package is built and tested against (package 2.x).
 	/// </summary>

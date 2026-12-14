@@ -1,9 +1,9 @@
 using Umbraco.Cms.Core.DependencyInjection;
-#if UMBRACO_18
+#if UMBRACO_17
+using Microsoft.Extensions.DependencyInjection;
+#else
 using Umbraco.Cms.Api.Common.OpenApi;
 using Umbraco.Cms.Api.Management.OpenApi;
-#else
-using Microsoft.Extensions.DependencyInjection;
 #endif
 
 namespace Umbraco.Community.PropertyVisibility.Api.OpenApi;
@@ -15,7 +15,7 @@ namespace Umbraco.Community.PropertyVisibility.Api.OpenApi;
 /// </summary>
 /// <remarks>
 ///     The only server code that differs between the builds: Umbraco 17 registers OpenAPI documents through Swashbuckle's
-///     SwaggerGen (<c>/umbraco/swagger/property-visibility/swagger.json</c>), Umbraco 18 through
+///     SwaggerGen (<c>/umbraco/swagger/property-visibility/swagger.json</c>), Umbraco 18 and 19 through
 ///     Microsoft.AspNetCore.OpenApi (<c>/umbraco/openapi/property-visibility.json</c>).
 /// </remarks>
 internal static class PropertyVisibilityOpenApi
@@ -28,7 +28,10 @@ internal static class PropertyVisibilityOpenApi
 
 	public static IUmbracoBuilder AddPropertyVisibilityOpenApi(this IUmbracoBuilder builder)
 	{
-#if UMBRACO_18
+#if UMBRACO_17
+		builder.Services.ConfigureOptions<PropertyVisibilitySwaggerGenOptionsSetup>();
+		return builder;
+#else
 		return builder.AddBackOfficeOpenApiDocument(
 			Constants.ApiName,
 			document => document
@@ -40,9 +43,6 @@ internal static class PropertyVisibilityOpenApi
 					openApiDocument.Info.Description = Description;
 					return Task.CompletedTask;
 				})));
-#else
-		builder.Services.ConfigureOptions<PropertyVisibilitySwaggerGenOptionsSetup>();
-		return builder;
 #endif
 	}
 }

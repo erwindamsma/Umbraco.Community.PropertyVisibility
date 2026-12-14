@@ -12,18 +12,23 @@
 	</PropertyGroup>
 
 	<!--
-		The Umbraco major of this build. One source builds two packages: 1.x for Umbraco 17 and 2.x for Umbraco 18. The first
-		of these wins: -p:UmbracoMajor=18; the major of an exact -p:UmbracoCmsVersion=[18.2.1]; the major of a release
-		-p:Version (1.x builds for 17, 2.x for 18); otherwise 17. src/Directory.Packages.props picks the Umbraco range and the
-		uSync version from it, and the compile constant UMBRACO_17 or UMBRACO_18 selects the version-specific code.
+		The Umbraco major of this build. One source builds three packages: 1.x for Umbraco 17, 2.x for Umbraco 18 and 3.x for
+		Umbraco 19. The first of these wins: -p:UmbracoMajor=18; the major of an exact -p:UmbracoCmsVersion=[18.2.1]; the
+		major of a release -p:Version (1.x builds for 17, 2.x for 18, 3.x for 19); otherwise 17. It sets the target framework
+		(Umbraco 19 runs on .NET 11), src/Directory.Packages.props picks the Umbraco range and the uSync version from it, and
+		the compile constant UMBRACO_17, UMBRACO_18 or UMBRACO_19 selects the version-specific code.
 	-->
 	<PropertyGroup Label="Umbraco major">
 		<UmbracoMajor Condition="'$(UmbracoMajor)' == '' AND '$(UmbracoCmsVersion)' != ''">$([System.Text.RegularExpressions.Regex]::Match('$(UmbracoCmsVersion)', '[0-9]+'))</UmbracoMajor>
 		<UmbracoMajor Condition="'$(UmbracoMajor)' == '' AND $([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^1\.'))">17</UmbracoMajor>
 		<UmbracoMajor Condition="'$(UmbracoMajor)' == '' AND $([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^2\.'))">18</UmbracoMajor>
+		<UmbracoMajor Condition="'$(UmbracoMajor)' == '' AND $([System.Text.RegularExpressions.Regex]::IsMatch('$(Version)', '^3\.'))">19</UmbracoMajor>
 		<UmbracoMajor Condition="'$(UmbracoMajor)' == ''">17</UmbracoMajor>
 		<PvPackageMajor Condition="'$(UmbracoMajor)' == '17'">1</PvPackageMajor>
 		<PvPackageMajor Condition="'$(UmbracoMajor)' == '18'">2</PvPackageMajor>
+		<PvPackageMajor Condition="'$(UmbracoMajor)' == '19'">3</PvPackageMajor>
+		<PvTargetFramework>net10.0</PvTargetFramework>
+		<PvTargetFramework Condition="'$(UmbracoMajor)' == '19'">net11.0</PvTargetFramework>
 		<DefineConstants>$(DefineConstants);UMBRACO_$(UmbracoMajor)</DefineConstants>
 	</PropertyGroup>
 
@@ -31,7 +36,7 @@
 		<PropertyGroup>
 			<_PvUmbracoCmsMajor>$([System.Text.RegularExpressions.Regex]::Match('$(UmbracoCmsVersion)', '[0-9]+'))</_PvUmbracoCmsMajor>
 		</PropertyGroup>
-		<Error Condition="'$(PvPackageMajor)' == ''" Text="Umbraco $(UmbracoMajor) is not supported: build for Umbraco 17 (package 1.x) or 18 (package 2.x), for example -p:UmbracoMajor=18." />
+		<Error Condition="'$(PvPackageMajor)' == ''" Text="Umbraco $(UmbracoMajor) is not supported: build for Umbraco 17 (package 1.x), 18 (package 2.x) or 19 (package 3.x), for example -p:UmbracoMajor=19." />
 		<Error Condition="'$(_PvUmbracoCmsMajor)' != '$(UmbracoMajor)'" Text="UmbracoCmsVersion $(UmbracoCmsVersion) is not an Umbraco $(UmbracoMajor) version (UmbracoMajor)." />
 	</Target>
 
