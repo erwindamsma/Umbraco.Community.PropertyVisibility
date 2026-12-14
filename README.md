@@ -217,9 +217,11 @@ Up to Umbraco 13, fields were often hidden per site by a `SendingContentNotifica
 | 17.6.x from 17.6.2 | 1.x | Verified on 17.6.2, the lowest supported 17.x |
 | 17.7.x | 1.x | Verified on 17.7.0 to 17.7.2 |
 | 17.8.x | 1.x | Verified on 17.8.0 |
+| 17.9.x | 1.x | Verified on 17.9.0 |
 | 17.0 to 17.6.1 | | Not supported: the package relies on backoffice APIs verified from 17.6.2 on |
 | 18.2.x from 18.2.1 | 2.x | Verified on 18.2.1 and 18.2.2, the lowest supported 18.x |
 | 18.3.x | 2.x | Verified on 18.3.0 |
+| 18.4.x | 2.x | Verified on 18.4.0 |
 | 18.0 to 18.2.0 | | Not supported: not verified |
 
 1.x depends on Umbraco `[17.6.2, 18.0.0)`, 2.x on `[18.2.1, 19.0.0)`, both on .NET 10. Umbraco minors are verified one by one; a later patch of a verified minor counts as verified, and a weekly compatibility run tests the latest patch of each major. A later minor of the same major can be installed; until it is verified here, the health check reports it as `PV303` (Info). What each verification covered: [docs/compatibility.md](docs/compatibility.md).
@@ -253,8 +255,8 @@ Up to Umbraco 13, fields were often hidden per site by a `SendingContentNotifica
 - Discussion [#20538](https://github.com/umbraco/Umbraco-CMS/discussions/20538): a tab whose properties are all hidden by a view guard stays visible in Umbraco. For its own rules the package removes such tabs and groups (`HideEmptiedContainers`).
 - Issue [#21253](https://github.com/umbraco/Umbraco-CMS/issues/21253): a guard rule added as soon as a workspace context appears can be missed. The package adds its rules after its own request returns, and the acceptance suite has not shown the problem.
 - Issue [#21254](https://github.com/umbraco/Umbraco-CMS/issues/21254): Umbraco's write guard (read-only properties) does not stop pickers and block editors. The package only uses view guards; a read-only mode would depend on this issue.
-- On Umbraco 17.6.2 to 17.8.0 and 18.2.1 to 18.3.0 an inline-edited Block List item that is re-rendered while it initializes throws "Context request was cancelled, host was disconnected" as an uncaught promise rejection in the browser console, most often after a click on the already selected Content tab while the page loads. It was reproduced on a stock 17.6.2 site without this package on 2026-09-25 (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the same code is unchanged in 17.7.0, 17.7.1, 17.7.2, 17.8.0, 18.2.1, 18.2.2 and 18.3.0.
-- On the same versions the Copy and Paste property actions of a Block List or Block Grid property throw a similar uncaught rejection ("UmbPropertyContext with API Alias: UmbClipboardPropertyContext"), once per action, when the property is re-rendered before its editor has loaded, again most often after a click on the already selected Content tab while the page loads. It was reproduced without this package on stock 17.6.2 and 17.7.0 sites on 2026-09-30, as often as with it (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the code is unchanged up to 17.8.0 and 18.3.0.
+- On Umbraco 17.6.2 to 17.9.0 and 18.2.1 to 18.4.0 an inline-edited Block List item that is re-rendered while it initializes throws "Context request was cancelled, host was disconnected" as an uncaught promise rejection in the browser console, most often after a click on the already selected Content tab while the page loads. It was reproduced on a stock 17.6.2 site without this package on 2026-09-25 (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the same code is unchanged in 17.7.0, 17.7.1, 17.7.2, 17.8.0, 18.2.1, 18.2.2 and 18.3.0, and the call that rejects is unchanged in 17.9.0 and 18.4.0.
+- On the same versions the Copy and Paste property actions of a Block List or Block Grid property throw a similar uncaught rejection ("UmbPropertyContext with API Alias: UmbClipboardPropertyContext"), once per action, when the property is re-rendered before its editor has loaded, again most often after a click on the already selected Content tab while the page loads. It was reproduced without this package on stock 17.6.2 and 17.7.0 sites on 2026-09-30, as often as with it (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the code is unchanged up to 17.9.0 and 18.4.0.
 
 ## Upgrading to Umbraco 18
 
