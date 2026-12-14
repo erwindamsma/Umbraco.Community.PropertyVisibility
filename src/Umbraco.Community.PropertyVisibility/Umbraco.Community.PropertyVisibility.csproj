@@ -150,6 +150,34 @@
 		PackagePath under staticwebassets/ and build/), leaving only the dll. So the Content items without a PackagePath are
 		dropped just before NuGet collects the package files, after the build.
 	-->
+	<!--
+		Pack on .NET 11 (3.x): the SDK writes the static web assets into build/$(PackageId).PackageAssets.json with the
+		build machine's path as every asset's ContentRoot, so the package would differ per checkout. A consuming site takes
+		the content root from the package's own folder instead (Umbraco's 19.0.0 packages carry their CI path and work
+		anywhere), so the path is mapped to /_/ like the source paths of a deterministic build. If the SDK renames the
+		file, this does nothing and the deterministic paths check of build/ci/pack.sh fails.
+	-->
+	<UsingTask TaskName="_PvMapPackageAssetsContentRoot" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+		<ParameterGroup>
+			<ManifestFile ParameterType="System.String" Required="true" />
+			<ContentRoot ParameterType="System.String" Required="true" />
+		</ParameterGroup>
+		<Task>
+			<Code Type="Fragment" Language="cs"><![CDATA[
+				string text = System.IO.File.ReadAllText(ManifestFile);
+				string mapped = System.Text.RegularExpressions.Regex.Replace(
+					text, "\"ContentRoot\":\"[^\"]*\"", "\"ContentRoot\":\"" + ContentRoot + "\"");
+				if (mapped != text)
+					System.IO.File.WriteAllText(ManifestFile, mapped);
+			]]></Code>
+		</Task>
+	</UsingTask>
+
+	<Target Name="_PvMapPackageAssetsContentRoot" AfterTargets="GenerateStaticWebAssetsPackFiles"
+	        Condition="'$(_GeneratedPackageAssetsManifestFile)' != '' AND Exists('$(_GeneratedPackageAssetsManifestFile)')">
+		<_PvMapPackageAssetsContentRoot ManifestFile="$(_GeneratedPackageAssetsManifestFile)" ContentRoot="/_/src/$(MSBuildProjectName)/wwwroot/" />
+	</Target>
+
 	<Target Name="_PvExcludeContentFilesFromPack" BeforeTargets="_GetPackageFiles">
 		<ItemGroup>
 			<_PvContentFileNotPacked Include="@(Content)" Condition="'%(Content.PackagePath)' == ''" />

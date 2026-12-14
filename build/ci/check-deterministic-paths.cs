@@ -5,7 +5,7 @@
 // and stores document names in parts, so a plain grep of the dll cannot tell; this reads it with
 // System.Reflection.Metadata.
 //
-// Usage (a .NET 10 file-based app, run by build/ci/pack.sh in CI builds):
+// Usage (a file-based app, run by build/ci/pack.sh in CI builds):
 //   dotnet run build/ci/check-deterministic-paths.cs -- <folder with *.nupkg> <repository root>
 
 using System.IO.Compression;
