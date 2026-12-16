@@ -42,9 +42,10 @@ export type ConsoleLogLine =
  */
 const KNOWN_UPSTREAM_ERRORS: ReadonlyArray<{ issue: string; pattern: RegExp }> = [
 	{
-		// Umbraco 17.6.2 to 17.9.0 and 18.2.1 to 18.4.0 (not fixed in either; the issue id names the version it was first reproduced on):
-		// umb-inline-list-block calls UmbBlockWorkspaceContext.load() without handling its rejection, and load() awaits
-		// the block entries context, which rejects when the inline block is detached (re-rendered) while it initializes.
+		// Umbraco 17.6.2 to 17.9.0, 18.2.1 to 18.4.0 and 19.0.0 (not fixed in any; the issue id names the version it was
+		// first reproduced on): umb-inline-list-block calls UmbBlockWorkspaceContext.load() without handling its rejection,
+		// and load() awaits the block entries context, which rejects when the inline block is detached (re-rendered) while
+		// it initializes.
 		// Trigger: a re-render of the tab view while the inline blocks load, as when a test clicks the already selected
 		// Content tab right after the document opened. Any spec that opens a landing page with inline blocks can hit it;
 		// seen in specs 05, 07, 10 and 11. Reproduced on a stock 17.6.2 site with the package removed (no package assembly,
@@ -54,8 +55,8 @@ const KNOWN_UPSTREAM_ERRORS: ReadonlyArray<{ issue: string; pattern: RegExp }> =
 		pattern: /host was disconnected[\s\S]*UmbBlockEntriesContext[\s\S]*UMB-INLINE-LIST-BLOCK|UmbBlockEntriesContext with API Alias: default\)\. Controller is hosted on #document-fragment > UMB-INLINE-LIST-BLOCK/,
 	},
 	{
-		// Umbraco 17.6.2 to 17.9.0 and 18.2.1 to 18.4.0 (the constructors below are unchanged; the issue id names the version it was
-		// first reproduced on): the clipboard property actions (Copy and Paste) of a Block List or Block Grid property
+		// Umbraco 17.6.2 to 17.9.0, 18.2.1 to 18.4.0 and 19.0.0 (the constructors below are unchanged; the issue id names the
+		// version it was first reproduced on): the clipboard property actions (Copy and Paste) of a Block List or Block Grid property
 		// wait in their constructor for UMB_CLIPBOARD_PROPERTY_CONTEXT in a Promise.all without a catch, and umb-property
 		// only provides that context once the property editor has loaded. When the property is detached before that, the
 		// context request is cancelled and the Promise.all rejects unhandled, once per action: up to six on a landing page

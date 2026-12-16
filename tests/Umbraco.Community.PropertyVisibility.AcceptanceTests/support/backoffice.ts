@@ -245,12 +245,29 @@ export async function startCreateAtRoot(page: Page, documentTypeName: string): P
 /**
  * Opens a document from the content tree (client-side navigation, no page reload) and waits until the document
  * workspace has applied the response for the document's own type. The document type is looked up when not given.
+ * With `discardIfAsked`, a "Discard unsaved changes" dialog for the document being left is confirmed: Umbraco 19 asks
+ * it when leaving a new, unsaved Landing page, also without the package; Umbraco 17 and 18 do not.
  */
-export async function clickTreeItem(page: Page, name: string, documentKey: string, contentTypeKey?: string): Promise<void> {
+export async function clickTreeItem(
+	page: Page,
+	name: string,
+	documentKey: string,
+	contentTypeKey?: string,
+	options: { discardIfAsked?: boolean } = {},
+): Promise<void> {
 	const documentType = contentTypeKey ?? (await documentTypeOf(page, documentKey));
 	const response = waitForHiddenFields(page, documentKey, { contentTypeKey: documentType });
+	const url = new RegExp(`/workspace/document/edit/${documentKey}`);
 	await treeItem(page, name).locator('#label-button').first().click();
-	await page.waitForURL(new RegExp(`/workspace/document/edit/${documentKey}`));
+	if (options.discardIfAsked) {
+		const discard = page.getByRole('button', { name: 'Discard changes' });
+		const asked = await Promise.race([
+			page.waitForURL(url).then(() => false, () => false),
+			discard.waitFor().then(() => true, () => false),
+		]);
+		if (asked) await discard.click();
+	}
+	await page.waitForURL(url);
 	const result = await response;
 	expect(result.status()).toBe(200);
 	// `since` is when this response arrived, so an earlier visit to the same document in this page does not count, nor

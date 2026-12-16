@@ -2,9 +2,13 @@
 
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
-The release workflow publishes the section whose heading matches the tag (`## [1.2.3]`) as the GitHub release notes. From 2.0.0 on, 1.x is the package for Umbraco 17 and 2.x the package for Umbraco 18, built from the same source; a section that names two versions (for example `## [1.2.0] and [2.1.0]`) applies to both packages.
+The release workflow publishes the section whose heading matches the tag (`## [1.2.3]`) as the GitHub release notes. From 2.0.0 on, 1.x is the package for Umbraco 17 and 2.x the package for Umbraco 18, and from 3.0.0 on 3.x the package for Umbraco 19, all built from the same source; a section that names more than one version (for example `## [1.2.0] and [2.1.0]`) applies to each of those packages.
 
 ## [Unreleased]
+
+### Added
+
+- Umbraco 19 support, as package 3.x: it depends on Umbraco `[19.0.0, 20.0.0)`, runs on .NET 11 like Umbraco 19 and is verified on 19.0.0. 1.x stays the package for Umbraco 17 and 2.x the package for Umbraco 18; all three are built from the same source and read the same configuration. See [Upgrading to Umbraco 19](https://github.com/erwindamsma/Umbraco.Community.PropertyVisibility#upgrading-to-umbraco-19).
 
 ## [1.1.5] and [2.0.4] - 2026-12-14
 

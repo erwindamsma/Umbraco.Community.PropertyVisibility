@@ -11,8 +11,8 @@ updates:
       minor-and-patch:
         update-types: ["minor", "patch"]
     ignore:
-      # The Umbraco floor of each major (17 for package 1.x, 18 for 2.x) is a deliberate decision, widened only after
-      # the acceptance checklist runs.
+      # The Umbraco floor of each major (17 for package 1.x, 18 for 2.x, 19 for 3.x) is a deliberate decision, widened
+      # only after the acceptance checklist runs.
       - dependency-name: "Umbraco.Cms*"
       # uSync majors follow Umbraco majors (one PackageVersion per Umbraco major), so a major update can never restore.
       - dependency-name: "uSync"

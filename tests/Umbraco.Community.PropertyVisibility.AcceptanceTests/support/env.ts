@@ -11,7 +11,7 @@ export const ADMIN_PASSWORD = process.env.PV_ADMIN_PASSWORD ?? 'PropertyVisibili
 /** The package's backoffice API. */
 export const HIDDEN_FIELDS_PATH = '/umbraco/property-visibility/v1/hiddenfields';
 
-/** The package's OpenAPI document: Swashbuckle's path on Umbraco 17, Microsoft.AspNetCore.OpenApi's on Umbraco 18. */
+/** The package's OpenAPI document: Swashbuckle's path on Umbraco 17, Microsoft.AspNetCore.OpenApi's from Umbraco 18. */
 export function openApiDocumentPath(umbracoMajor: number): string {
 	return umbracoMajor >= 18 ? '/umbraco/openapi/property-visibility.json' : '/umbraco/swagger/property-visibility/swagger.json';
 }

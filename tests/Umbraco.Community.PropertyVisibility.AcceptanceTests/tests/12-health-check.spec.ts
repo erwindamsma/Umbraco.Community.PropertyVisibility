@@ -20,7 +20,7 @@ const RELOAD_TIMEOUT_MS = 5_000;
 
 /**
  * A Success summary with nothing but informational statuses after it. On an untested Umbraco version (the compatibility
- * job builds against the latest 17.x and 18.x, which can be a new minor) the check adds PV303 at Info, and the summary
+ * job builds against the latest 17.x, 18.x and 19.x, which can be a new minor) the check adds PV303 at Info, and the summary
  * stays Success.
  */
 const isHealthy = (results: HealthCheckResult[]) =>

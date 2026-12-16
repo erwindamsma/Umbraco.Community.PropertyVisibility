@@ -81,7 +81,7 @@ test.describe('Switching documents in one workspace without a reload', () => {
 		// Loading another document resets the workspace: isNew goes to undefined while the departing document's keys
 		// are still set. That must not look like a first save and re-request the scaffold without its parent.
 		await expandTreeItem(page, SAMPLE.campaignSite);
-		await clickTreeItem(page, SAMPLE.campaignLanding, keys.campaignLanding);
+		await clickTreeItem(page, SAMPLE.campaignLanding, keys.campaignLanding, undefined, { discardIfAsked: true });
 		await expectCampaignLandingPage(page);
 		await expectNoReload(page);
 

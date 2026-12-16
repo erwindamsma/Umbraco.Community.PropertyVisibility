@@ -869,8 +869,9 @@ public sealed class ConfigurationAnalyzerTests
 		});
 	}
 
-	// Relative to the build's Umbraco major (17 for package 1.x, 18 for 2.x): an untested version of that major (a minor
-	// without a verified version, or a patch below the first verified one of its minor) is Info, another major a Warning.
+	// Relative to the build's Umbraco major (17 for package 1.x, 18 for 2.x, 19 for 3.x): an untested version of that
+	// major (a minor without a verified version, or a patch below the first verified one of its minor) is Info, another
+	// major a Warning.
 	private static IEnumerable<TestCaseData> UntestedUmbracoVersions()
 	{
 		int major = Constants.SupportedUmbracoMajor;

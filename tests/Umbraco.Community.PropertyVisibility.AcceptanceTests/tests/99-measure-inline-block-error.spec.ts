@@ -7,10 +7,9 @@ import { knownUpstreamIssue, test } from '../support/fixtures.js';
 import { resolveSample } from '../support/management-api.js';
 
 /**
- * Opt-in measurement, not a pass/fail check: how often the known Umbraco inline-block error of 17.6.2 to 17.9.0 and 18.2.1 to 18.4.0
- * (support/fixtures.ts, KNOWN_UPSTREAM_ERRORS) appears when a landing page with inline-edited blocks is opened. Run it
- * with PV_MEASURE=1
- * (optionally PV_MEASURE_RUNS, default 45 per document, and PV_MEASURE_MODE):
+ * Opt-in measurement, not a pass/fail check: how often the known Umbraco inline-block error of 17.6.2 to 17.9.0, 18.2.1
+ * to 18.4.0 and 19.0.0 (support/fixtures.ts, KNOWN_UPSTREAM_ERRORS) appears when a landing page with inline-edited
+ * blocks is opened. Run it with PV_MEASURE=1 (optionally PV_MEASURE_RUNS, default 45 per document, and PV_MEASURE_MODE):
  *
  *   PV_MEASURE=1 PV_MEASURE_MODE=tabclick npx playwright test tests/99-measure-inline-block-error.spec.ts --no-deps
  *

@@ -16,7 +16,7 @@ url=https://localhost:$PV_PORT/App_Plugins/UmbracoCommunityPropertyVisibility/um
 
 expected=${1:-}
 if [ -z "$expected" ]; then
-	deps=$TEST_SITE_DIR/bin/$CONFIGURATION/$TARGET_FRAMEWORK/$TEST_SITE_NAME.deps.json
+	deps=$TEST_SITE_DIR/bin/$CONFIGURATION/$(target_framework)/$TEST_SITE_NAME.deps.json
 	[ -f "$deps" ] || fail "$deps not found; build the site first, or pass the expected version"
 	expected=$(grep -oE "\"$package_id/[^\"]+\"" "$deps" | head -n 1 | sed -E "s|\"$package_id/([^\"]+)\"|\1|" || true)
 	[ -n "$expected" ] || fail "$deps names no $package_id version"

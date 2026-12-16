@@ -233,10 +233,10 @@ public sealed class RootNodeNameCacheInvalidatorTests
 	// The invalidator reads only the entity and the original path. Umbraco 18 made the constructor that takes the new
 	// parent's id obsolete and added one without it.
 	private static MoveEventInfo<IContent> Move(IContent content, string originalPath)
-#if UMBRACO_18
-		=> new(content, originalPath, newParentKey: null);
-#else
+#if UMBRACO_17
 		=> new(content, originalPath, content.ParentId, null);
+#else
+		=> new(content, originalPath, newParentKey: null);
 #endif
 
 	private static ContentCacheRefresher.JsonPayload Payload(Guid key, TreeChangeTypes changeTypes)

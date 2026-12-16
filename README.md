@@ -38,7 +38,7 @@ _The health check reports rules that do not resolve, with an issue code and a su
 dotnet add package Umbraco.Community.PropertyVisibility
 ```
 
-The package major follows the site's Umbraco major, both on .NET 10: **1.x for Umbraco 17** (from 17.6.2) and **2.x for Umbraco 18** (from 18.2.1), see [Supported Umbraco versions](#supported-umbraco-versions). The command above adds the latest version, which is 2.x; on an Umbraco 17 site, add `--version` with the latest 1.x from the [version history on NuGet](https://www.nuget.org/packages/Umbraco.Community.PropertyVisibility#versions-body-tab). A version for the other Umbraco major fails the restore with `NU1107`; do not work around that error, because 1.x does not run on Umbraco 18 and 2.x does not run on Umbraco 17.
+The package major follows the site's Umbraco major: **1.x for Umbraco 17** (from 17.6.2) and **2.x for Umbraco 18** (from 18.2.1) on .NET 10, **3.x for Umbraco 19** (from 19.0.0) on .NET 11, see [Supported Umbraco versions](#supported-umbraco-versions). The command above adds the latest version, which is 3.x; on an Umbraco 17 or 18 site, add `--version` with the latest 1.x or 2.x from the [version history on NuGet](https://www.nuget.org/packages/Umbraco.Community.PropertyVisibility#versions-body-tab). A version for another Umbraco major fails the restore with `NU1107`, or `NU1202` for 3.x on a .NET 10 site; do not work around that error, because each package major runs only on its own Umbraco major.
 
 It registers itself through a composer, so there is no startup code to add, and without rules it hides nothing. Build the site once after installing: the build copies the JSON schemas that give IntelliSense for the configuration.
 
@@ -223,8 +223,9 @@ Up to Umbraco 13, fields were often hidden per site by a `SendingContentNotifica
 | 18.3.x | 2.x | Verified on 18.3.0 |
 | 18.4.x | 2.x | Verified on 18.4.0 |
 | 18.0 to 18.2.0 | | Not supported: not verified |
+| 19.0.x | 3.x | Verified on 19.0.0, the lowest supported 19.x |
 
-1.x depends on Umbraco `[17.6.2, 18.0.0)`, 2.x on `[18.2.1, 19.0.0)`, both on .NET 10. Umbraco minors are verified one by one; a later patch of a verified minor counts as verified, and a weekly compatibility run tests the latest patch of each major. A later minor of the same major can be installed; until it is verified here, the health check reports it as `PV303` (Info). What each verification covered: [docs/compatibility.md](docs/compatibility.md).
+1.x depends on Umbraco `[17.6.2, 18.0.0)` and 2.x on `[18.2.1, 19.0.0)`, both on .NET 10; 3.x on `[19.0.0, 20.0.0)`, on .NET 11. Umbraco minors are verified one by one; a later patch of a verified minor counts as verified, and a weekly compatibility run tests the latest patch of each major. A later minor of the same major can be installed; until it is verified here, the health check reports it as `PV303` (Info). What each verification covered: [docs/compatibility.md](docs/compatibility.md).
 
 ## What it does not do
 
@@ -247,7 +248,7 @@ Up to Umbraco 13, fields were often hidden per site by a `SendingContentNotifica
 - **Name matching on culture-variant roots uses the default-culture name as of the last save.** Use `RootNodeKey` where you can.
 - **No per-site rules in the recycle bin.** A trashed document matches no site, not even the default one; only the top-level `ContentTypes` apply until it is restored.
 - **Errors never hide more.** Rules that cannot be read or fail validation (`PV008`), a failed request or an unknown content type hide nothing; a broken edit of the rules file keeps the last valid version. When the package's request fails, the backoffice shows one Property Visibility warning until the page is reloaded, instead of Umbraco's generic error notification on every document.
-- **Umbraco 17 and 18 only**: 1.x from 17.6.2, 2.x from 18.2.1.
+- **Umbraco 17, 18 and 19 only**: 1.x from 17.6.2, 2.x from 18.2.1, 3.x from 19.0.0.
 
 ## Known upstream issues
 
@@ -255,8 +256,8 @@ Up to Umbraco 13, fields were often hidden per site by a `SendingContentNotifica
 - Discussion [#20538](https://github.com/umbraco/Umbraco-CMS/discussions/20538): a tab whose properties are all hidden by a view guard stays visible in Umbraco. For its own rules the package removes such tabs and groups (`HideEmptiedContainers`).
 - Issue [#21253](https://github.com/umbraco/Umbraco-CMS/issues/21253): a guard rule added as soon as a workspace context appears can be missed. The package adds its rules after its own request returns, and the acceptance suite has not shown the problem.
 - Issue [#21254](https://github.com/umbraco/Umbraco-CMS/issues/21254): Umbraco's write guard (read-only properties) does not stop pickers and block editors. The package only uses view guards; a read-only mode would depend on this issue.
-- On Umbraco 17.6.2 to 17.9.0 and 18.2.1 to 18.4.0 an inline-edited Block List item that is re-rendered while it initializes throws "Context request was cancelled, host was disconnected" as an uncaught promise rejection in the browser console, most often after a click on the already selected Content tab while the page loads. It was reproduced on a stock 17.6.2 site without this package on 2026-09-25 (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the same code is unchanged in 17.7.0, 17.7.1, 17.7.2, 17.8.0, 18.2.1, 18.2.2 and 18.3.0, and the call that rejects is unchanged in 17.9.0 and 18.4.0.
-- On the same versions the Copy and Paste property actions of a Block List or Block Grid property throw a similar uncaught rejection ("UmbPropertyContext with API Alias: UmbClipboardPropertyContext"), once per action, when the property is re-rendered before its editor has loaded, again most often after a click on the already selected Content tab while the page loads. It was reproduced without this package on stock 17.6.2 and 17.7.0 sites on 2026-09-30, as often as with it (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the code is unchanged up to 17.9.0 and 18.4.0.
+- On Umbraco 17.6.2 to 17.9.0, 18.2.1 to 18.4.0 and 19.0.0 an inline-edited Block List item that is re-rendered while it initializes throws "Context request was cancelled, host was disconnected" as an uncaught promise rejection in the browser console, most often after a click on the already selected Content tab while the page loads. It was reproduced on a stock 17.6.2 site without this package on 2026-09-25 (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the same code is unchanged in 17.7.0, 17.7.1, 17.7.2, 17.8.0, 18.2.1, 18.2.2 and 18.3.0, and the call that rejects is unchanged in 17.9.0, 18.4.0 and 19.0.0.
+- On the same versions the Copy and Paste property actions of a Block List or Block Grid property throw a similar uncaught rejection ("UmbPropertyContext with API Alias: UmbClipboardPropertyContext"), once per action, when the property is re-rendered before its editor has loaded, again most often after a click on the already selected Content tab while the page loads. It was reproduced without this package on stock 17.6.2 and 17.7.0 sites on 2026-09-30, as often as with it (counts in [docs/testing.md](docs/testing.md#manual-acceptance-runs)); the code is unchanged up to 17.9.0, 18.4.0 and 19.0.0.
 
 ## Upgrading to Umbraco 18
 
@@ -265,12 +266,16 @@ Update the package to 2.x in the same step as Umbraco: 1.x does not run on Umbra
 - The package's OpenAPI document moves from `/umbraco/swagger/property-visibility/swagger.json` to `/umbraco/openapi/property-visibility.json`, because Umbraco 18 serves OpenAPI documents through Microsoft.AspNetCore.OpenApi instead of Swashbuckle.
 - The public classes `PropertyVisibilitySwaggerGenOptionsSetup` and `PropertyVisibilitySecurityFilter` are gone. They registered that document on Umbraco 17; a site never had to reference them.
 
+## Upgrading to Umbraco 19
+
+Update the package to 3.x in the same step as Umbraco: 2.x does not run on Umbraco 19, and 3.x does not run on Umbraco 18. Like Umbraco 19, 3.x runs on .NET 11. It reads the same configuration, so the `PropertyVisibility` section and the rules file stay as they are, and the hidden-fields API and the OpenAPI document at `/umbraco/openapi/property-visibility.json` are unchanged. From Umbraco 17, the changes under [Upgrading to Umbraco 18](#upgrading-to-umbraco-18) apply as well.
+
 ## Support and maintenance
 
 Property Visibility is an actively maintained community package.
 
-- 1.x follows Umbraco 17, a long-term support release, and 2.x follows Umbraco 18. Both are built from the same source, so a fix or a feature ships in both.
-- A new 17.x or 18.x version is listed under [Supported Umbraco versions](#supported-umbraco-versions) once it has passed the checks in [docs/compatibility.md](docs/compatibility.md); `compat.yml` runs the automated part against the latest 17.x and 18.x every week.
+- 1.x follows Umbraco 17, a long-term support release, 2.x follows Umbraco 18 and 3.x follows Umbraco 19. All three are built from the same source, so a fix or a feature ships in each.
+- A new 17.x, 18.x or 19.x version is listed under [Supported Umbraco versions](#supported-umbraco-versions) once it has passed the checks in [docs/compatibility.md](docs/compatibility.md); `compat.yml` runs the automated part against the latest 17.x, 18.x and 19.x every week.
 - Bugs and questions go in [GitHub issues](https://github.com/erwindamsma/Umbraco.Community.PropertyVisibility/issues). Report security issues privately, see [SECURITY.md](SECURITY.md).
 
 ## Alternatives
@@ -285,7 +290,7 @@ Property Visibility fits when several sites share document or element types and 
 
 ## Contributing
 
-Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Building from source needs the .NET 10 SDK and Node 24 LTS (24.13 or later). `dotnet build Umbraco.Community.PropertyVisibility.slnx` builds the package, its backoffice client and the test site (skip the client with `-p:SkipClientBuild=true`); `dotnet run --project src/Umbraco.Community.PropertyVisibility.TestSite --launch-profile https` starts the test site on https://localhost:44300/umbraco. Tests are described in [docs/testing.md](docs/testing.md). Report security issues privately, see [SECURITY.md](SECURITY.md).
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Building from source needs the .NET 11 SDK and Node 24 LTS (24.13 or later). `dotnet build Umbraco.Community.PropertyVisibility.slnx` builds the package, its backoffice client and the test site (skip the client with `-p:SkipClientBuild=true`); `dotnet run --project src/Umbraco.Community.PropertyVisibility.TestSite --launch-profile https` starts the test site on https://localhost:44300/umbraco. Tests are described in [docs/testing.md](docs/testing.md). Report security issues privately, see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
