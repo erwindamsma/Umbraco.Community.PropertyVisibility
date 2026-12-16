@@ -6,6 +6,8 @@ The release workflow publishes the section whose heading matches the tag (`## [1
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-16
+
 ### Added
 
 - Umbraco 19 support, as package 3.x: it depends on Umbraco `[19.0.0, 20.0.0)`, runs on .NET 11 like Umbraco 19 and is verified on 19.0.0. 1.x stays the package for Umbraco 17 and 2.x the package for Umbraco 18; all three are built from the same source and read the same configuration. See [Upgrading to Umbraco 19](https://github.com/erwindamsma/Umbraco.Community.PropertyVisibility#upgrading-to-umbraco-19).
