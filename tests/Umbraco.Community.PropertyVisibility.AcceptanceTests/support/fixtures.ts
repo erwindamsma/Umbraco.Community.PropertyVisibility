@@ -64,9 +64,11 @@ const KNOWN_UPSTREAM_ERRORS: ReadonlyArray<{ issue: string; pattern: RegExp }> =
 		// (2026-09-30 and 2026-10-13, six errors in one test). Reproduced without the package on 2026-09-30, as often as
 		// with it: on 17.6.2 0 of 90 fresh page loads either way, 0 and 8 of 90 loads followed by the Content tab click
 		// without the package, 4 and 3 of 90 with it, 39 of 40 with 4x CPU throttling either way; on a stock 17.7.0 site
-		// 4 of 90 loads followed by the click.
+		// 4 of 90 loads followed by the click. Umbraco 19 renders the actions through umb-action-group-list, so there the
+		// host is a DIV, and an action detached before its first context arrives names the property or dataset context
+		// instead; all three texts reproduced on a stock 19.0.0 site on 2026-12-29 (docs/testing.md).
 		issue: 'umbraco-17.6.2-clipboard-property-action-detached-during-load',
-		pattern: /UmbPropertyContext with API Alias: UmbClipboardPropertyContext\)\. Controller is hosted on UMB-POPOVER-LAYOUT > UMB-PROPERTY-ACTION/,
+		pattern: /UmbPropertyContext with API Alias: UmbClipboardPropertyContext\)\. Controller is hosted on (?:UMB-POPOVER-LAYOUT|DIV) > UMB-PROPERTY-ACTION|(?:UmbPropertyContext|UmbPropertyDatasetContext) with API Alias: default\)\. Controller is hosted on Not attached node > UMB-PROPERTY-ACTION/,
 	},
 ];
 
