@@ -3,20 +3,19 @@
 	<!--
 		NuGet imports this file into every project that references the package, directly or transitively.
 
-		It replaces the buildTransitive file the static web assets SDK would generate (the package csproj sets
-		StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration) and keeps that file's only line: the import of the
-		SDK-generated chain that serves /App_Plugins/UmbracoCommunityPropertyVisibility from the package. The .NET 10 build
-		(1.x, 2.x) packs it as buildMultiTargeting -> build -> Microsoft.AspNetCore.StaticWebAssets(.Endpoints).props, the
-		.NET 11 build (3.x) as buildMultiTargeting -> build -> Microsoft.AspNetCore.StaticWebAssets.targets with a
-		PackageAssets.json manifest; a package holds one of them, which tools/inspect-nupkg.sh checks. Without the .targets
-		chain the .props import stays unconditional, so a package without either breaks the consuming build (MSB4019)
-		instead of silently serving no backoffice client. It then adds the JSON schemas.
+		It adds the JSON schemas and, in the .NET 10 build (1.x, 2.x), imports the SDK-generated chain that serves
+		/App_Plugins/UmbracoCommunityPropertyVisibility from the package: buildMultiTargeting -> build ->
+		Microsoft.AspNetCore.StaticWebAssets(.Endpoints).props. There it replaces the buildTransitive file the static web
+		assets SDK would generate at the same path (see the package csproj).
+
+		The .NET 11 build (3.x) has that chain as .targets files, which the SDK's own buildTransitive .targets file imports.
+		Importing it here as well gives every consuming build an MSB4011 warning: NuGet imports build/<id>.targets itself
+		when buildTransitive has no file of that name. Without the .targets chain the .props import applies, so a package
+		without either breaks the consuming build (MSB4019) instead of silently serving no backoffice client.
 
 		Only valid inside the nupkg: a ProjectReference gets static web assets from the project itself, so the test site
 		imports Umbraco.Community.PropertyVisibility.JsonSchemas.props directly.
 	-->
-	<Import Project="$(MSBuildThisFileDirectory)..\buildMultiTargeting\Umbraco.Community.PropertyVisibility.targets"
-	        Condition="Exists('$(MSBuildThisFileDirectory)..\buildMultiTargeting\Umbraco.Community.PropertyVisibility.targets')" />
 	<Import Project="$(MSBuildThisFileDirectory)..\buildMultiTargeting\Umbraco.Community.PropertyVisibility.props"
 	        Condition="!Exists('$(MSBuildThisFileDirectory)..\buildMultiTargeting\Umbraco.Community.PropertyVisibility.targets')" />
 

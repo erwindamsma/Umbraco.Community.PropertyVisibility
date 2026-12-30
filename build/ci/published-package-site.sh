@@ -29,7 +29,9 @@
 # exact versions and no central package management; uSync and ICU get the versions src/Directory.Packages.props gives
 # that Umbraco major. After the build it checks that the site runs the expected Umbraco and package versions (with
 # PV_PACKAGE_SOURCE: the nupkg from that folder, byte for byte), and that the package's buildTransitive props copied the
-# rules file schema and referenced the appsettings schema. In GitHub Actions it sets the step output `package-version`.
+# rules file schema and referenced the appsettings schema. With PV_PACKAGE_SOURCE a duplicate MSBuild import (MSB4011)
+# fails the build; a published version cannot be fixed, so there it stays a warning. In GitHub Actions it sets the step
+# output `package-version`.
 # Needs git, tar, curl, unzip, cmp and node.
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
@@ -201,7 +203,7 @@ if [ -n "$nupkg" ]; then
 		run rm -rf "${cached:?}"
 	fi
 fi
-run dotnet build "$site_dir/$TEST_SITE_NAME.csproj" -c "$CONFIGURATION"
+run dotnet build "$site_dir/$TEST_SITE_NAME.csproj" -c "$CONFIGURATION" ${nupkg:+-warnaserror:MSB4011}
 end_group
 
 group "Check the site"
