@@ -71,11 +71,12 @@ const KNOWN_UPSTREAM_ERRORS: ReadonlyArray<{ issue: string; pattern: RegExp }> =
 		pattern: /UmbPropertyContext with API Alias: UmbClipboardPropertyContext\)\. Controller is hosted on (?:UMB-POPOVER-LAYOUT|DIV) > UMB-PROPERTY-ACTION|(?:UmbPropertyContext|UmbPropertyDatasetContext) with API Alias: default\)\. Controller is hosted on Not attached node > UMB-PROPERTY-ACTION/,
 	},
 	{
-		// Umbraco 17.9.0, 18.4.0 and 19.0.0 (the call is new in these versions; reproduced on 19.0.0): once a data type is
-		// loaded, UmbRepositoryDetailsManager follows it in the detail store (#observeAddedEntry) without handling a
-		// rejection. When the element that hosts it is detached, the repository loses its store, and
-		// UmbDetailRepositoryBase.byUnique() uses the store unchecked: one error per data type, up to eleven per load of a
-		// landing page. Same trigger as the entries above; seen in spec 05 (2026-12-30, eight errors in one test).
+		// Umbraco 17.9.0, 18.4.0 and 19.0.0 (the call is new in these versions; reproduced on all three): once a block
+		// property has loaded the element types of its blocks, UmbRepositoryDetailsManager follows each in the detail store
+		// (#observeAddedEntry) without handling a rejection. When the property editor was detached in the meantime, the
+		// repository has lost its store, and UmbDetailRepositoryBase.byUnique() uses the store unchecked: one error per
+		// element type, up to eleven per load of a landing page. Same trigger as the entries above; seen in spec 05
+		// (2026-12-30, eight errors in one test).
 		// Reproduced on a stock 19.0.0 site on 2026-12-30, as often as with the package: 16 of 46 and 18 of 51 loads
 		// followed by the Content tab click (docs/testing.md).
 		// Both stack frames have to be in Umbraco's repository module, so a call from the package still counts.
