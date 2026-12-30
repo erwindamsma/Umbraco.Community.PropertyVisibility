@@ -5,6 +5,8 @@
 #     (Client/package.json at the package root), a TypeScript source next to the chunks, a secrets.json in the client
 #     output folder and one at the staticwebassets root, and a content file (content/appsettings.Production.json)
 #   - a package without LICENSE, and one without THIRD-PARTY-NOTICES.md
+#   - a package without the buildTransitive file that imports the static web assets chain, and one whose buildTransitive
+#     .props file imports the .targets chain (a duplicate import, MSB4011)
 #   - a client.gen chunk (the Hey API client code) without its licence banner
 #   - an umbraco-package.json whose version differs from the package version
 #   - an Umbraco dependency that declares one exact version instead of the supported range
@@ -44,6 +46,7 @@ trap 'rm -rf "$work"' EXIT
 # corrupt <case> remove <entry>                        copy of the package without that entry
 # corrupt <case> set-version <entry> <version>         copy with the "version" of a JSON entry replaced
 # corrupt <case> strip <entry> <text>                  copy with every occurrence of the text removed from that entry
+# corrupt <case> import <entry> <project>              copy with an import of that project added to that MSBuild file
 # corrupt <case> set-dependency <dependency> <version> copy whose nuspec declares another version for that dependency
 corrupt() {
 	local case=$1
@@ -59,7 +62,7 @@ with zipfile.ZipFile(source) as original, zipfile.ZipFile(target, "w", zipfile.Z
     names = original.namelist()
     if mode == "add" and entry in names:
         sys.exit(f"{entry} is already in the package")
-    if mode in ("remove", "set-version", "strip") and entry not in names:
+    if mode in ("remove", "set-version", "strip", "import") and entry not in names:
         sys.exit(f"{entry} is not in the package")
     for info in original.infolist():
         if mode == "remove" and info.filename == entry:
@@ -75,6 +78,11 @@ with zipfile.ZipFile(source) as original, zipfile.ZipFile(target, "w", zipfile.Z
             if removed not in data:
                 sys.exit(f"'{sys.argv[5]}' is not in {entry}")
             data = data.replace(removed, b"")
+        if mode == "import" and info.filename == entry:
+            before, closing_tag, after = data.decode("utf-8").rpartition("</Project>")
+            if not closing_tag:
+                sys.exit(f"{entry} is not an MSBuild file")
+            data = f'{before}<Import Project="{sys.argv[5]}" />{closing_tag}{after}'.encode("utf-8")
         if mode == "set-dependency" and info.filename.endswith(".nuspec"):
             pattern = r'(<dependency id="' + re.escape(entry) + r'" version=")[^"]*(")'
             text, count = re.subn(pattern, lambda m: m.group(1) + sys.argv[5] + m.group(2), data.decode("utf-8"))
@@ -129,6 +137,16 @@ expect_rejected missing-license "LICENSE is missing"
 
 corrupt missing-third-party-notices remove THIRD-PARTY-NOTICES.md
 expect_rejected missing-third-party-notices "THIRD-PARTY-NOTICES.md is missing"
+
+package_id=Umbraco.Community.PropertyVisibility
+chain=props
+if unzip -Z1 "$original" | grep -xF "build/$package_id.targets" > /dev/null; then chain=targets; fi
+corrupt missing-static-web-assets-import remove "buildTransitive/$package_id.$chain"
+expect_rejected missing-static-web-assets-import "buildTransitive/$package_id.$chain is missing"
+
+corrupt duplicate-static-web-assets-import import "buildTransitive/$package_id.props" \
+	"\$(MSBuildThisFileDirectory)..\\buildMultiTargeting\\$package_id.targets"
+expect_rejected duplicate-static-web-assets-import "imports the .targets chain"
 
 api_chunk=$(unzip -Z1 "$original" | grep -E "^$assets/client\.gen-[A-Za-z0-9_-]+\.js$" | head -n 1 || true)
 [ -n "$api_chunk" ] || fail "$original has no $assets/client.gen-<hash>.js"

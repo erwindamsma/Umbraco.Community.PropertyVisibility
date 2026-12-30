@@ -6,6 +6,10 @@ The release workflow publishes the section whose heading matches the tag (`## [1
 
 ## [Unreleased]
 
+### Fixed
+
+- A site on Umbraco 19 (3.x) no longer gets the build warning `MSB4011` about `Umbraco.Community.PropertyVisibility.targets` being imported twice, which failed builds that treat MSBuild warnings as errors (`-warnaserror`). 1.x and 2.x never had it.
+
 ## [3.0.0] - 2026-12-16
 
 ### Added

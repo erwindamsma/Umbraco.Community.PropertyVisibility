@@ -28,12 +28,11 @@
 		<!-- The PDB (with its SourceLink map) travels inside the dll, so consumers can step into the package source -->
 		<DebugType>embedded</DebugType>
 		<!--
-			buildTransitive/Umbraco.Community.PropertyVisibility.props is this project's own file: it imports the static web
-			assets chain the SDK still generates (buildMultiTargeting and build; .props files on .NET 10, .targets files on
-			.NET 11) and adds the JSON schemas. Without this switch the SDK would pack its generated file to the same path, or
-			on .NET 11 a buildTransitive .targets file next to it.
+			buildTransitive/Umbraco.Community.PropertyVisibility.props is this project's own file. On .NET 10 the SDK would pack
+			its generated .props file to the same path, so that is switched off and the own file imports the static web assets
+			chain. On .NET 11 the SDK generates a .targets file, which goes next to it.
 		-->
-		<StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>true</StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>
+		<StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration Condition="'$(PvTargetFramework)' == 'net10.0'">true</StaticWebAssetsDisableProjectBuildTransitivePropsFileGeneration>
 	</PropertyGroup>
 
 	<ItemGroup>

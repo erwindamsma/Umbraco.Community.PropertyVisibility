@@ -42,7 +42,7 @@ else
 fi
 
 # The target framework of the range's Umbraco major (PvTargetFramework in src/Directory.Build.props): Umbraco 19 runs on
-# .NET 11. With it comes the static web assets chain the SDK generates, which buildTransitive/$id.props imports: .props
+# .NET 11. With it comes the static web assets chain the SDK generates, which buildTransitive/$id.<chain> imports: .props
 # files on .NET 10, .targets files and a manifest of the assets on .NET 11.
 range_floor=${umbraco_range#[}
 case "${range_floor%%.*}" in
@@ -64,6 +64,7 @@ case "${range_floor%%.*}" in
       "build/$id.PackageAssets.json"
       "build/$id.targets"
       "buildMultiTargeting/$id.targets"
+      "buildTransitive/$id.targets"
     )
     ;;
   *) fail "no target framework known for the Umbraco range $umbraco_range" ;;
@@ -156,11 +157,15 @@ for pkg in "${packages[@]}"; do
     || fail "$api_chunks in $pkg does not carry the Hey API licence notice (the client build's banner) at its start"
   echo "$api_chunks carries the Hey API licence notice"
 
-  # buildTransitive/<id>.props is the package's own file (the SDK's generation is switched off): it must keep the
-  # static web assets import the SDK would have written, and add the JSON schema items.
+  # buildTransitive/<id>.props is the package's own file: it adds the JSON schema items and on .NET 10 imports the static
+  # web assets chain. On .NET 11 the SDK's buildTransitive/<id>.targets imports the chain, and a second import from the
+  # .props file would give every consuming build an MSB4011 warning.
   transitive=$(unzip -p "$pkg" "buildTransitive/$id.props")
-  grep -qF "..\\buildMultiTargeting\\$id.$chain\"" <<< "$transitive" \
-    || fail "buildTransitive/$id.props does not import buildMultiTargeting/$id.$chain (static web assets)"
+  grep -qE "<Import Project=\"[^\"]*\.\.[\\/]buildMultiTargeting[\\/]$id\.$chain\"" <<< "$(unzip -p "$pkg" "buildTransitive/$id.$chain")" \
+    || fail "buildTransitive/$id.$chain does not import buildMultiTargeting/$id.$chain (static web assets)"
+  if grep -qE "<Import Project=\"[^\"]*$id\.targets\"" <<< "$transitive"; then
+    fail "buildTransitive/$id.props imports the .targets chain, which NuGet imports as well (MSB4011)"
+  fi
   grep -qF "$id.JsonSchemas.props\"" <<< "$transitive" \
     || fail "buildTransitive/$id.props does not import $id.JsonSchemas.props"
   grep -qF "Microsoft.AspNetCore.StaticWebAssets.$chain\"" <<< "$(unzip -p "$pkg" "build/$id.$chain")" \
