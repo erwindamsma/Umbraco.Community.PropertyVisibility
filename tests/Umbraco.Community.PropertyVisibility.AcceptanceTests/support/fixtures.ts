@@ -70,9 +70,21 @@ const KNOWN_UPSTREAM_ERRORS: ReadonlyArray<{ issue: string; pattern: RegExp }> =
 		issue: 'umbraco-17.6.2-clipboard-property-action-detached-during-load',
 		pattern: /UmbPropertyContext with API Alias: UmbClipboardPropertyContext\)\. Controller is hosted on (?:UMB-POPOVER-LAYOUT|DIV) > UMB-PROPERTY-ACTION|(?:UmbPropertyContext|UmbPropertyDatasetContext) with API Alias: default\)\. Controller is hosted on Not attached node > UMB-PROPERTY-ACTION/,
 	},
+	{
+		// Umbraco 17.9.0, 18.4.0 and 19.0.0 (the call is new in these versions; reproduced on 19.0.0): once a data type is
+		// loaded, UmbRepositoryDetailsManager follows it in the detail store (#observeAddedEntry) without handling a
+		// rejection. When the element that hosts it is detached, the repository loses its store, and
+		// UmbDetailRepositoryBase.byUnique() uses the store unchecked: one error per data type, up to eleven per load of a
+		// landing page. Same trigger as the entries above; seen in spec 05 (2026-12-30, eight errors in one test).
+		// Reproduced on a stock 19.0.0 site on 2026-12-30, as often as with the package: 16 of 46 and 18 of 51 loads
+		// followed by the Content tab click (docs/testing.md).
+		// Both stack frames have to be in Umbraco's repository module, so a call from the package still counts.
+		issue: 'umbraco-19.0.0-detail-store-lost-when-detached',
+		pattern: /Cannot read properties of undefined \(reading 'byUnique'\)\s+at \S+\.byUnique \(\S+\/packages\/core\/repository\/index\.js:\d+:\d+\)\s+at async \S+ \(\S+\/packages\/core\/repository\/index\.js:\d+:\d+\)/,
+	},
 ];
 
-/** The KNOWN_UPSTREAM_ERRORS issue a console or page error text matches, if any. */
+/** The KNOWN_UPSTREAM_ERRORS issue a console or page error text (a page error with its stack) matches, if any. */
 export function knownUpstreamIssue(text: string): string | undefined {
 	return KNOWN_UPSTREAM_ERRORS.find((known) => known.pattern.test(text))?.issue;
 }
@@ -148,7 +160,7 @@ export const test = base.extend<{ consoleErrors: ConsoleError[]; expectedRequest
 			record(message.text(), message.text());
 		});
 		page.on('pageerror', (error) => {
-			record(`Uncaught: ${error.message}`, `${error.name} ${error.message}`);
+			record(`Uncaught: ${error.message}`, `${error.name} ${error.message}\n${error.stack ?? ''}`);
 		});
 
 		await use(page);
